@@ -1,12 +1,8 @@
-/* Explorar: lógica de la pantalla sin DOM, para poder probarla con bun test.
-   app.js solo conecta esto con los eventos y el HTML de la página. */
-
 /** @typedef {{ id: number, type: string, name: string, place: string, days: number, image: string, favorite: boolean }} Package */
 /** @typedef {{ status: 'loading' | 'ready' | 'error', filter: string, query: string, favorites?: boolean, packages: Package[] }} ExploreState */
 
 import { plural, translate } from './i18n.js';
 
-// Chips de Explorar. El texto sale del diccionario (type.* en plural para el chip, tag.* en singular para la tarjeta).
 export const TYPES = ['all', 'flight', 'hotel', 'tour'];
 /** @param {string} id @param {string} [lang] */
 export const typeLabel = (id, lang = 'es') => translate(lang, `type.${id}`);
@@ -20,7 +16,6 @@ const label = (type, lang) => translate(lang, `tag.${type}`);
 /** @param {number} n @param {string} [lang] */
 export const daysLabel = (n, lang = 'es') => plural(lang, 'days', n);
 
-// GET /api/packages con los filtros que tengan valor.
 /** @param {{ filter: string, query: string, favorites?: boolean }} filters */
 export const packagesUrl = ({ filter, query, favorites }) => {
   const params = new URLSearchParams();
@@ -63,7 +58,6 @@ export const cardsHtml = ({ status, query, favorites, packages }, lang = 'es') =
   return empty(favorites ? 'explore.noFavorites' : 'explore.empty');
 };
 
-// Estado de la pantalla + llamadas a la API. render(state) se llama en cada cambio.
 /** @param {{ fetch: typeof globalThis.fetch, render: (state: ExploreState) => void }} deps */
 export const createExplore = ({ fetch, render }) => {
   /** @type {ExploreState} */

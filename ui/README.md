@@ -9,6 +9,8 @@ HTML, CSS y JavaScript propios, sin librerías de UI. Basado en el Figma "AI Tra
 - `markdown.js`: motor de Markdown para las respuestas del agente (títulos, listas, tablas, código, citas, enlaces). Escapa todo antes de dar formato. Sus pruebas están en `server/test/ui.markdown.test.ts`.
 - `explore.js`: lógica de Explorar sin DOM (consulta a `/api/packages`, favoritos, modo solo favoritos, HTML de las tarjetas). Sus pruebas están en `server/test/ui.explore.test.ts`.
 - `i18n.js`: diccionarios español e inglés, `translate`, plurales, fechas y detección del idioma inicial (el guardado, si no el del navegador, si no español). Sus pruebas, que verifican que los dos diccionarios tengan las mismas claves, están en `server/test/ui.i18n.test.ts`.
+- `router.js`: qué vista mostrar para cada hash (en escritorio, `#chat` abre la ventana emergente). Pruebas en `server/test/ui.router.test.ts`.
+- `chat.js`: cliente de `POST /api/chat` y del historial (`convId` en `localStorage`). Pruebas en `server/test/ui.chat.test.ts`.
 - `agent.js`: textos que dependen del nombre del agente (`GET /api/agent`): saludo y etiquetas «Chat con …». Sus pruebas están en `server/test/ui.agent.test.ts`.
 - `trips.js`: lógica de Guardados sin DOM (consulta a `/api/trips`, borrado optimista, HTML de las tarjetas). Sus pruebas están en `server/test/ui.trips.test.ts`.
 - `assets/`: fotos tomadas del Figma (recortadas para quitar marcas de agua).

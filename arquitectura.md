@@ -279,6 +279,8 @@ La API tiene una ruta principal, `POST /api/chat`, y unas pocas de apoyo. Todo e
 - **Markdown:** las respuestas del agente se pintan con `ui/markdown.js`, un motor propio sin librerías. El prompt le permite al modelo usar Markdown breve. Primero aparta el código y los enlaces, luego escapa todo el texto y recién ahí aplica el formato, así que el modelo no puede colar HTML. Solo acepta enlaces `http(s)` y `mailto`, que se abren en otra pestaña. Los mensajes del usuario siguen como texto plano.
 - **Guardados** vive en `ui/trips.js`, con el mismo patrón: lista los viajes que el agente guardó con `save_trip` y los borra al instante (si el servidor falla, vuelven a su lugar). **Favoritos** es Explorar con `favorites=1` (ruta `#favoritos`): quitar el corazón saca la tarjeta.
 - **Explorar** vive en `ui/explore.js`, un módulo sin DOM que `app.js` importa (`<script type="module">`). Pide `/api/packages` con el tipo y el texto, descarta respuestas que llegan tarde si se escribe rápido y cambia el corazón al instante (si el servidor falla, vuelve atrás). Por no tocar el DOM, se prueba con `bun test`.
+- **Router y chat** siguen el mismo patrón. `ui/router.js` decide qué vista mostrar para cada hash: en escritorio, `#chat` se queda en la vista actual (o Explorar), reemplaza el hash y abre la ventana emergente; en móvil es una página. `ui/chat.js` llama a `POST /api/chat` con `kind` y `lang`, guarda `convId`, ignora una respuesta que llega después de «nueva conversación» y recupera el historial al recargar (un `404` olvida el id). `app.js` solo pinta lo que deciden. Todos los módulos de la UI tienen pruebas en `server/test/ui.*.test.ts`.
+- **Navegación en móvil y tablet:** no hay menú. El dock lleva a Favoritos, Chat y Guardados, y arriba a la izquierda queda el botón de buscar (abre el chat). En escritorio, la barra lateral.
 
 ## Claves y errores
 
@@ -304,7 +306,8 @@ AGENT_NAME=              # opcional
 | El modelo tarda más de 60 s | Cancela y no reintenta (ya esperó bastante) | El mismo mensaje de conexión (`503`) |
 | El modelo responde 401, 403 u otro 4xx | Registra el código; no reintenta | "No pude conectarme al modelo." (`502`) |
 | El lugar no existe en el geocoding | La herramienta devuelve `{ error: "lugar no encontrado" }` al modelo | El agente pide el lugar con más detalle |
-| OpenWeatherMap tarda más de 8 s | Cancela con `AbortSignal.timeout` y devuelve error a la herramienta | El agente responde sin el clima y lo dice |
+| OpenWeatherMap rechaza la clave (401 o 403) | Error `unauthorized` («OpenWeatherMap rechazó la clave (401) en /ruta», sin la clave). Lo registra en el log (`get_weather: unauthorized · …`) y la herramienta devuelve `{ error: "servicio de clima no disponible", hint }`. `GET /api/weather` responde `503` | El agente avisa que ahora no puede consultar el clima y sigue sin él; no pide otro lugar |
+| OpenWeatherMap tarda más de 8 s, no hay red, responde otro error o falta la clave | Lo mismo que una clave rechazada, con su código (`timeout`, `upstream_error`, `not_configured`) en el log | El agente responde sin el clima y lo dice |
 | El modelo manda argumentos que no son JSON válido | Devuelve el error de validación como resultado de la herramienta | Nada; el modelo corrige solo en la siguiente vuelta |
 | El bucle de herramientas pasa de 5 vueltas | Corta y responde con un texto honesto | Una respuesta parcial y honesta |
 | Mensaje vacío, de más de 2000 caracteres, `kind` inválido o cuerpo que no es JSON | `400` con `{ error: { code, message } }` | Un aviso en el chat |
@@ -318,7 +321,7 @@ Todas las respuestas de error siguen la misma forma, `{ error: { code, message }
 ```text
 ai-travel-agent/
 ├── arquitectura.md          # este archivo
-├── ui/                      # index.html, styles.css, app.js (eventos y DOM), explore.js (Explorar), trips.js (Guardados), markdown.js, assets/
+├── ui/                      # index.html, styles.css, app.js (eventos y DOM), router.js, chat.js, explore.js (Explorar), trips.js (Guardados), agent.js, i18n.js, markdown.js, assets/
 └── server/
     ├── src/
     │   ├── index.ts         # entrada: valida el .env, abre la base y exporta la app
@@ -387,6 +390,8 @@ Seis pasos, cada uno termina con algo que se puede probar. Están todos construi
 
 La UI es bilingüe (español e inglés, con selector ES | EN) y el agente responde en el idioma elegido. Usa `AGENT_NAME` en el saludo y en los botones del chat.
 
-**Pendientes conocidos:** avisar con claridad cuando la clave de OpenWeatherMap es rechazada. Los nombres del catálogo de paquetes (semilla) siguen siendo los del Figma (Cox’s Bazar, Sylhet).
+**Robustez:** una clave de OpenWeatherMap rechazada se registra en el log y el agente sigue sin clima (antes pedía «el lugar con más detalle»). El prompt solo pide más detalle ante «lugar no encontrado». El router y el chat de la UI tienen pruebas.
+
+**Pendientes conocidos:** los nombres del catálogo de paquetes (semilla) siguen siendo los del Figma (Cox’s Bazar, Sylhet).
 
 **Para enseñarlo:** los pasos 1 a 3 son backend clásico (rutas, SQL, consumir una API). El paso 4 es la idea nueva: el modelo no ejecuta nada, solo pide, y tu código decide y ejecuta. El paso 7 muestra por qué conviene depender de interfaces: al sumar dos proveedores nuevos, del bucle del agente solo cambió la línea que importa los tipos.

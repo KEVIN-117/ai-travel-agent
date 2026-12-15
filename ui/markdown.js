@@ -1,16 +1,11 @@
-/* Motor de Markdown para las respuestas del agente (sin librerías).
-   La salida del modelo no es confiable, así que el orden importa:
+/* La salida del modelo no es confiable, así que el orden importa:
    1) se apartan el código y los enlaces, 2) se escapa TODO el texto, 3) recién ahí se aplica el formato.
-   Así nunca puede colarse HTML, y solo se aceptan enlaces http(s) y mailto.
-
-   Soporta: párrafos, títulos, listas (un nivel), bloques de código, citas, separadores,
-   tablas, **negrita**, *cursiva*, ~~tachado~~, `código` y [enlaces](https://…). */
+   Así nunca puede colarse HTML, y solo se aceptan enlaces http(s) y mailto. */
 
 /** @param {string} s */
 const escapeHtml = s => s.replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ?? c));
 
-/* ---------- En línea ---------- */
 
 const SAFE_URL = /^(https?:|mailto:)/i;
 const HOLE = '\u0000'; // marca de un fragmento ya renderizado que el formato no debe tocar
@@ -46,7 +41,6 @@ export const renderInline = text => {
   return restore(s);
 };
 
-/* ---------- Bloques ---------- */
 
 const FENCE = /^\s*```\s*(.*)$/;
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
@@ -74,7 +68,7 @@ const takeWhile = (lines, i, re) => {
 
 /** @type {BlockRule[]} */
 const RULES = [
-  { // bloque de código: el contenido va tal cual, escapado; un bloque sin cerrar llega hasta el final
+  { // un bloque de código sin cerrar llega hasta el final
     test: (lines, i) => FENCE.test(lines[i]),
     parse: (lines, i) => {
       const lang = lines[i].match(FENCE)?.[1].trim() ?? '';
@@ -134,7 +128,6 @@ const RULES = [
 /** @param {string[]} lines @param {number} i */
 const startsBlock = (lines, i) => RULES.some(rule => rule.test(lines, i));
 
-// Regla por defecto: líneas seguidas hasta una en blanco o hasta que empiece otro bloque.
 /** @param {string[]} lines @param {number} i */
 const paragraph = (lines, i) => {
   const taken = [];

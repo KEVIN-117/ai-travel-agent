@@ -1,15 +1,9 @@
-/* Internacionalización: español e inglés. Sin DOM, para probarla con bun test.
-   - translate(lang, clave, { parámetros }) para textos sueltos.
-   - El HTML marca sus textos con data-i18n (texto), data-i18n-html (texto con <em>/<br> del propio diccionario)
-     y data-i18n-attr="atributo:clave; otro:clave"; app.js los aplica con applyTranslations. */
-
 export const LANGS = ['es', 'en'];
 
 export const DICT = {
   es: {
     'doc.title': 'Agente de viajes con IA',
     'lang.group': 'Idioma',
-    // Inicio
     'onb.aria': 'Bienvenida',
     'onb.photo': 'Vista desde la ventana de un avión al atardecer',
     'onb.listen': 'Tú hablas. Nosotros planeamos.',
@@ -17,17 +11,14 @@ export const DICT = {
     'onb.text': 'Explora paquetes, planifica tu viaje con un agente que consulta el clima y guarda tus planes, todo en una sola app.',
     'onb.skip': 'Saltar',
     'onb.start': 'Comenzar',
-    // Navegación
     'nav.main': 'Navegación principal',
     'nav.home': 'Inicio',
     'nav.explore': 'Explorar',
     'nav.favorites': 'Favoritos',
     'nav.saved': 'Guardados',
-    'nav.menu': 'Menú',
     'nav.quick': 'Accesos rápidos',
     'nav.back': 'Volver',
     'nav.backExplore': 'Volver a Explorar',
-    // Explorar
     'home.aria': 'Explorar paquetes',
     'home.title': 'Simplifica <em>tus viajes</em>',
     'home.favTitle': 'Tus <em>favoritos</em>',
@@ -52,7 +43,6 @@ export const DICT = {
     'explore.noMatch': 'Ningún viaje coincide con “{query}”.',
     'explore.noFavorites': 'Aún no tienes favoritos. Toca el corazón de un viaje para guardarlo aquí.',
     'explore.empty': 'Aún no hay viajes.',
-    // Guardados
     'saved.aria': 'Viajes guardados',
     'saved.title': 'Viajes <em>guardados</em>',
     'saved.sub': 'Los planes que la IA guardó cuando se lo pediste.',
@@ -64,7 +54,6 @@ export const DICT = {
     'trips.empty': 'Aún no hay viajes guardados. Planifica un viaje en el chat y pídele a la IA que lo guarde.',
     'date.months': 'ene,feb,mar,abr,may,jun,jul,ago,sep,oct,nov,dic',
     'date.format': '{d} {m} {y}',
-    // Chat
     'chat.aria': 'Chat con la IA',
     'chat.open': 'Abrir el chat',
     'chat.close': 'Cerrar el chat',
@@ -89,7 +78,6 @@ export const DICT = {
     'sugg.2': '¿Qué clima hace en Cusco esta semana?',
     'sugg.3': 'Muéstrame paquetes de hotel',
     'weather.humidity': 'humedad {n}%',
-    // Errores del chat (por código del servidor)
     'error.model': 'No pude conectarme al modelo.',
     'error.busy': 'Estoy con mucha demanda, intenta en un momento.',
     'error.notConfigured': 'El agente todavía no está configurado.',
@@ -113,7 +101,6 @@ export const DICT = {
     'nav.explore': 'Explore',
     'nav.favorites': 'Favorites',
     'nav.saved': 'Saved',
-    'nav.menu': 'Menu',
     'nav.quick': 'Quick links',
     'nav.back': 'Back',
     'nav.backExplore': 'Back to Explore',
@@ -200,7 +187,6 @@ export const translate = (lang, key, params = {}) => {
   return text.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? `{${k}}`));
 };
 
-// «1 día» / «3 días»: claves `${base}.one` y `${base}.other`.
 /** @param {string} lang @param {string} base @param {number} n */
 export const plural = (lang, base, n) => translate(lang, `${base}.${n === 1 ? 'one' : 'other'}`, { n });
 
@@ -212,7 +198,6 @@ export const dateLabel = (lang, sqlDate) => {
   return month && y && d ? translate(lang, 'date.format', { d, m: month, y }) : sqlDate;
 };
 
-// Idioma inicial: el que eligió el usuario; si no, el del navegador; si no, español.
 /** @param {{ stored?: string | null, languages?: readonly string[] }} input */
 export const detectLang = ({ stored, languages = [] }) => {
   if (stored && LANGS.includes(stored)) return stored;

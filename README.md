@@ -208,16 +208,27 @@ Incluye **269 pruebas en 25 archivos**, cubriendo:
 
 ---
 
-## Despliegue en VPS con Docker (Dokploy)
+## Despliegue en VPS con Docker (Dokploy) y CI/CD
 
-El proyecto incluye [`Dockerfile`](./Dockerfile) y [`.dockerignore`](./.dockerignore) listos para desplegar como **Application (Dockerfile)** en [Dokploy](https://dokploy.com) sin exponer nunca tus variables de entorno ni en Git ni dentro de la imagen Docker.
+El proyecto incluye [`Dockerfile`](./Dockerfile), [`.dockerignore`](./.dockerignore) y el workflow [`.github/workflows/ci-cd.yml`](./.github/workflows/ci-cd.yml) para compilar, probar, publicar la imagen en **GitHub Container Registry (GHCR)** y desplegar automáticamente en [Dokploy](https://dokploy.com) sin exponer nunca tus variables de entorno.
 
-1. **Crear aplicación en Dokploy:** elige tipo **Application**, conecta tu repositorio de GitHub y selecciona **Build Type: Dockerfile** (`./Dockerfile`, contexto `.`).
+### Pipeline CI/CD (GitHub Actions)
+
+En cada `push` a `main` (y validación sin push en `pull_request`):
+1. **`test`:** ejecuta `bun run test` en `server/` (269 pruebas offline).
+2. **`build-and-push`:** construye la imagen con `Dockerfile` y la publica en `ghcr.io/kevin-117/ai-travel-agent` con tags `latest` y `sha-<commit>` usando el `GITHUB_TOKEN` integrado.
+3. **`deploy`:** si el secreto `DOKPLOY_WEBHOOK_URL` está configurado en GitHub, dispara el redespliegue automático en Dokploy.
+
+### Configuración en Dokploy (usando la imagen de GHCR)
+
+1. **Crear aplicación en Dokploy:** elige **Application → Provider: Docker** y configura:
+   - **Docker Image:** `ghcr.io/kevin-117/ai-travel-agent:latest`
+   - **Registry (si el paquete es privado):** `ghcr.io`, tu usuario de GitHub y un Personal Access Token (classic) con permiso `read:packages` (o marca el paquete como público en GitHub Packages).
 2. **Variables de entorno (pestaña *Environment*):** carga allí tus claves (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY`, `OPENWEATHER_API_KEY`, `AGENT_NAME` y opcionalmente `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW_MS`). Dokploy las almacena cifradas y las inyecta solo en tiempo de ejecución.
-   - No actives *"Pass to build args"* para secretos: el `Dockerfile` no usa `ARG` con claves.
 3. **Persistencia de SQLite (pestaña *Advanced → Mounts*):** crea un **Volume Mount** con destino `/data` (`DB_PATH=/data/app.db` ya viene preconfigurado en la imagen).
 4. **Dominio y HTTPS (pestaña *Domains*):** apunta tu dominio al puerto interno **`3000`** con HTTPS (Let's Encrypt) gestionado por Traefik.
-5. **Rate limiting público:** el servidor limita por defecto a **20 peticiones/minuto por IP** en `/api/chat` y `/api/weather`, leyendo `X-Forwarded-For` / `X-Real-IP` desde Traefik y respondiendo `429` con `{ error: { code: "rate_limited", ... } }` y cabecera `Retry-After`.
+5. **Activar CD automático:** copia la **Webhook URL** en Dokploy (*Deployments → Webhook URL*) y agrégala en GitHub en *Settings → Secrets and variables → Actions → New repository secret* con el nombre `DOKPLOY_WEBHOOK_URL`.
+6. **Rate limiting público:** el servidor limita por defecto a **20 peticiones/minuto por IP** en `/api/chat` y `/api/weather`, leyendo `X-Forwarded-For` / `X-Real-IP` desde Traefik y respondiendo `429` con `{ error: { code: "rate_limited", ... } }` y cabecera `Retry-After`.
 
 ---
 

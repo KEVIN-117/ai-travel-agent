@@ -19,9 +19,6 @@
 
   <!-- Iconos (sprite propio, trazo lineal 1.5) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-menu" viewBox="0 0 24 24">
-      <path d="M4 7h16M4 12h11M4 17h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-    </symbol>
     <symbol id="i-pin" viewBox="0 0 24 24">
       <path d="M12 13.4a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2Z" fill="none" stroke="currentColor"
         stroke-width="1.5" />
@@ -130,16 +127,6 @@
   <!-- ============ 2. EXPLORAR (home) ============ -->
   <section class="view home" id="v-explorar" data-view="explorar" aria-label="Explorar paquetes" data-i18n-attr="aria-label:home.aria">
     <header class="home-top">
-      <div class="menu-wrap">
-        <button class="circ glass menu-btn" id="menuBtn" aria-label="Menú" data-i18n-attr="aria-label:nav.menu" aria-expanded="false"><svg>
-            <use href="#i-menu" />
-          </svg></button>
-        <div class="menu glass" id="menu" hidden>
-          <a href="#inicio" data-i18n="nav.home">Inicio</a><a href="#explorar" data-i18n="nav.explore">Explorar</a>
-          <a href="#favoritos" data-i18n="nav.favorites">Favoritos</a><a href="#guardados" data-i18n="nav.saved">Guardados</a>
-          <a href="#chat" data-agent-label>Chat con IA</a>
-        </div>
-      </div>
       <h1 class="home-title" id="homeTitle">Simplifica <em>tus viajes</em></h1>
       <form class="search" id="search" role="search">
         <input type="search" id="q" placeholder="Buscar destinos" aria-label="Buscar destinos" data-i18n-attr="placeholder:home.search; aria-label:home.search">
@@ -175,7 +162,7 @@
     <div class="trips" id="trips" aria-live="polite"></div>
   </section>
 
-  <!-- Dock flotante (móvil y tablet): Explorar y Guardados -->
+  <!-- Dock flotante (móvil y tablet) -->
   <nav class="dock glass" aria-label="Accesos rápidos" data-i18n-attr="aria-label:nav.quick">
     <a href="#favoritos" class="circ glass" data-nav="favoritos" aria-label="Favoritos" data-i18n-attr="aria-label:nav.favorites"><svg>
         <use href="#i-heart" />

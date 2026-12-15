@@ -1,14 +1,10 @@
-/* AI Travel Agent · lógica de la UI (sin librerías)
-   - Router por hash: #inicio, #explorar, #favoritos (Explorar con solo favoritos), #guardados, #chat.
-     En escritorio (≥1100px) #chat no es una página: abre el chat como ventana emergente sobre la vista actual.
-   - Idioma: español o inglés (i18n.js). Cambia los textos al instante y el agente responde en ese idioma.
-   - Explorar: paquetes, filtros, búsqueda y favoritos desde la API (lógica en explore.js)
-   - Guardados: los viajes que el agente guardó con save_trip (lógica en trips.js)
-   - Chat: las respuestas del agente se pintan como Markdown (markdown.js); sendToAgent() llama a POST /api/chat (el modelo y OpenWeatherMap viven en el servidor). */
+/* Eventos y DOM. La lógica vive en módulos sin DOM (router, chat, explore, trips, agent, i18n), que tienen pruebas. */
 import { TYPES, cardsHtml, createExplore, esc, typeLabel } from './explore.js';
 import { renderMarkdown } from './markdown.js';
 import { createTrips, tripsHtml } from './trips.js';
-import { chatErrorText, chatLabel, greetingHtml, loadAgentName } from './agent.js';
+import { chatLabel, greetingHtml, loadAgentName } from './agent.js';
+import { createChatClient } from './chat.js';
+import { resolveRoute } from './router.js';
 import { detectLang, translate } from './i18n.js';
 
 {
@@ -17,7 +13,6 @@ import { detectLang, translate } from './i18n.js';
   /* ---------- Idioma ---------- */
   let lang = detectLang({ stored: localStorage.lang, languages: navigator.languages });
   const t = (key, params) => translate(lang, key, params);
-  // Textos fijos del HTML: data-i18n (texto), data-i18n-html (del propio diccionario) y data-i18n-attr.
   const applyTranslations = () => {
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -32,8 +27,6 @@ import { detectLang, translate } from './i18n.js';
   };
 
   /* ---------- Router ---------- */
-  // Rutas → vista que se muestra (data-view del body). #favoritos es Explorar con solo favoritos.
-  const PAGES = { inicio: 'inicio', explorar: 'explorar', favoritos: 'explorar', guardados: 'guardados', chat: 'chat' };
   const desktop = matchMedia('(min-width:1100px)');
   let current = ''; // última ruta que no fue #chat
   let onChatOpen = () => { }; // la sección del chat lo define más abajo
@@ -43,31 +36,24 @@ import { detectLang, translate } from './i18n.js';
     if (open) onChatOpen();
   };
   const route = () => {
-    let r = location.hash.slice(1) in PAGES ? location.hash.slice(1) : 'inicio';
-    let openChat = false;
-    if (r === 'chat' && desktop.matches) { // escritorio: la vista actual + ventana emergente
-      r = current && current !== 'inicio' ? current : 'explorar';
-      history.replaceState(null, '', '#' + r);
-      openChat = true;
-    }
+    const { route: r, page, openChat, replace } = resolveRoute(location.hash, { desktop: desktop.matches, current });
+    if (replace) history.replaceState(null, '', '#' + r); // escritorio: #chat no queda en la URL
     const changed = r !== current;
     current = r;
-    const page = PAGES[r];
     document.body.dataset.view = page;
     document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === r));
-    $('#menu').hidden = true;
     if (changed) window.scrollTo(0, 0);
     if (page === 'explorar') showFavorites(r === 'favoritos');
     if (page === 'guardados' && changed) trips.load(); // el agente pudo guardar algo nuevo
     if (openChat) setChatOpen(true);
   };
 
-  /* ---------- Inicio: onda de audio ---------- */
+  /* ---------- Inicio ---------- */
   const bars = [6, 8, 18, 12, 18, 12, 17, 9, 6, 6, 9, 17, 12, 18, 12, 17, 8, 5, 8, 18, 12, 18, 12, 17, 9, 6];
   $('#wave').innerHTML = bars.map((h, i) =>
     `<i style="height:${h}px;animation-delay:${(i % 7) * -0.17}s"></i>`).join('');
 
-  /* ---------- Explorar: tarjetas desde GET /api/packages (lógica en explore.js) ---------- */
+  /* ---------- Explorar ---------- */
   const renderCards = state => { $('#cards').innerHTML = cardsHtml(state, lang); };
   const explore = createExplore({ fetch, render: renderCards });
   const drawChips = () => {
@@ -82,7 +68,6 @@ import { detectLang, translate } from './i18n.js';
     document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-selected', c === b));
     explore.setFilter(b.dataset.t);
   });
-  // #favoritos: misma pantalla, solo favoritos y otro título.
   const drawHomeTitle = () => { $('#homeTitle').innerHTML = t(explore.state.favorites ? 'home.favTitle' : 'home.title'); };
   const showFavorites = on => {
     if (explore.state.favorites !== on) explore.setFavoritesOnly(on);
@@ -102,7 +87,7 @@ import { detectLang, translate } from './i18n.js';
   });
   $('#q').addEventListener('input', e => explore.setQuery(e.target.value));
 
-  /* ---------- Guardados: GET /api/trips (lógica en trips.js) ---------- */
+  /* ---------- Guardados ---------- */
   const renderTrips = state => { $('#trips').innerHTML = tripsHtml(state, lang); };
   const trips = createTrips({ fetch, render: renderTrips });
   $('#trips').addEventListener('click', e => {
@@ -112,11 +97,6 @@ import { detectLang, translate } from './i18n.js';
     if (a) pending = t('chat.plan', { place: a.dataset.ask });
   });
 
-  const menu = $('#menu'), menuBtn = $('#menuBtn');
-  menuBtn.addEventListener('click', () => {
-    menu.hidden = !menu.hidden; menuBtn.setAttribute('aria-expanded', !menu.hidden);
-  });
-  document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) menu.hidden = true; });
 
   /* ---------- Chat ---------- */
   const kinds = [
@@ -145,7 +125,6 @@ import { detectLang, translate } from './i18n.js';
     $('#sugg').innerHTML = ['sugg.1', 'sugg.2', 'sugg.3'].map(k => `<button type="button">${esc(t(k))}</button>`).join('');
   };
 
-  // Nombre del agente (AGENT_NAME): llega del servidor y cambia el saludo y las etiquetas «Chat con …».
   let agentName = null, greeting = null;
   const drawAgentLabels = () => {
     document.querySelectorAll('[data-agent-label]').forEach(el => { el.textContent = chatLabel(agentName, lang); });
@@ -154,17 +133,14 @@ import { detectLang, translate } from './i18n.js';
   const greet = () => { greeting = add('ai', greetingHtml(agentName, lang)); };
   loadAgentName(fetch).then(name => { agentName = name; drawAgentLabels(); });
 
-  // La humedad llega como número: la palabra la pone la UI en su idioma.
   const weatherHtml = w => `
       <div class="wx"><svg><use href="#i-sun"/></svg>
         <div><b>${esc(w.temp)}°</b><small>${esc(w.place)} · ${esc(w.desc)}${w.humidity === undefined ? '' : ` · ${esc(t('weather.humidity', { n: w.humidity }))}`}</small></div>
       </div>`;
 
-  // Cada conversación nueva cambia de sesión: una respuesta que llega tarde no revive la anterior.
-  let session = 0;
+  const client = createChatClient({ fetch, storage: localStorage });
   const newConversation = () => {
-    session++;
-    delete localStorage.convId;
+    client.newConversation();
     msgs.replaceChildren();
     chat.classList.remove('talking');
     $('#sugg').hidden = false;
@@ -173,25 +149,7 @@ import { detectLang, translate } from './i18n.js';
   };
   $('#newChat').addEventListener('click', newConversation);
 
-  // Llama al agente del servidor (POST /api/chat) en el idioma elegido. Cualquier fallo se muestra como texto en el chat.
-  const sendToAgent = async text => {
-    const mine = session;
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversationId: localStorage.convId ?? null, message: text, kind, lang }),
-      });
-      const data = await res.json();
-      if (!res.ok) return { text: chatErrorText(data.error?.code ?? '', data.error?.message ?? '', lang) };
-      if (mine === session) localStorage.convId = data.conversationId;
-      return data;
-    } catch {
-      return { text: chatErrorText('offline', '', lang) };
-    }
-  };
-
-  // Escritorio: ventana emergente. Al abrirse envía lo pendiente (p. ej. «Planifica un viaje a…» de una tarjeta).
+  // Al abrirse envía lo pendiente (el «Planifica un viaje a…» de una tarjeta).
   onChatOpen = () => {
     if (pending) { const p = pending; pending = ''; send(p); }
     $('#msg').focus({ preventScroll: true });
@@ -209,26 +167,19 @@ import { detectLang, translate } from './i18n.js';
     add('me', esc(text));
     $('#sugg').hidden = true;
     const typing = add('ai typing', '<i></i><i></i><i></i>');
-    const r = await sendToAgent(text);
+    const r = await client.send({ text, kind, lang });
     typing.className = 'msg ai';
     typing.innerHTML = renderMarkdown(r.text) + (r.weather ? weatherHtml(r.weather) : '');
     msgs.scrollTop = msgs.scrollHeight;
   };
-  // Al recargar, recupera la conversación guardada en el servidor.
   const restore = async () => {
-    const id = localStorage.convId; if (!id) return;
-    try {
-      const res = await fetch(`/api/conversations/${encodeURIComponent(id)}/messages`);
-      if (res.status === 404) { delete localStorage.convId; return; } // el servidor ya no la tiene
-      if (!res.ok) return;
-      const history = await res.json();
-      if (!history.length) return;
-      history.forEach(m => m.role === 'user'
-        ? add('me', esc(m.content))
-        : add('ai', renderMarkdown(m.content) + (m.weather ? weatherHtml(m.weather) : '')));
-      chat.classList.add('talking');
-      $('#sugg').hidden = true;
-    } catch { /* sin conexión: se empieza en blanco */ }
+    const history = await client.restore();
+    if (!history.length) return;
+    history.forEach(m => m.role === 'user'
+      ? add('me', esc(m.content))
+      : add('ai', renderMarkdown(m.content) + (m.weather ? weatherHtml(m.weather) : '')));
+    chat.classList.add('talking');
+    $('#sugg').hidden = true;
   };
 
   $('#composer').addEventListener('submit', e => {
@@ -239,8 +190,8 @@ import { detectLang, translate } from './i18n.js';
     if (location.hash === '#chat' && pending) { send(pending); pending = ''; }
   });
 
-  /* ---------- Cambio de idioma: todo lo que tiene texto se vuelve a pintar ---------- */
-  // Lo ya conversado queda como está; desde el próximo mensaje el agente responde en el idioma nuevo.
+  /* ---------- Idioma: se vuelve a pintar todo lo que tiene texto ---------- */
+  // Lo ya conversado no se traduce.
   const setLang = next => {
     lang = next;
     applyTranslations();
@@ -254,7 +205,7 @@ import { detectLang, translate } from './i18n.js';
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-lang]');
-    if (b && b.dataset.lang !== lang) { localStorage.lang = b.dataset.lang; setLang(b.dataset.lang); } // queda elegido
+    if (b && b.dataset.lang !== lang) { localStorage.lang = b.dataset.lang; setLang(b.dataset.lang); } // solo se guarda si el usuario elige
   });
 
   setLang(lang);

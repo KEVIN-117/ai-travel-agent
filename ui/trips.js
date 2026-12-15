@@ -1,5 +1,3 @@
-/* Guardados: los viajes que el agente guardó con save_trip. Lógica sin DOM, para probarla con bun test.
-   app.js solo conecta esto con los eventos y el HTML de la página. */
 import { daysLabel, esc } from './explore.js';
 import { dateLabel, translate } from './i18n.js';
 
@@ -30,7 +28,6 @@ export const tripsHtml = ({ status, trips }, lang = 'es') => {
   return empty('trips.empty');
 };
 
-// Estado de la vista + llamadas a la API. render(state) se llama en cada cambio.
 /** @param {{ fetch: typeof globalThis.fetch, render: (state: TripsState) => void }} deps */
 export const createTrips = ({ fetch, render }) => {
   /** @type {TripsState} */
