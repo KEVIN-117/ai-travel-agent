@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="doc.title">Agente de viajes con IA</title>
+  <meta name="claude:search"
+    content="A responsive interface preview for an AI travel planning app, built from a mobile design and adapted to phone, tablet and desktop. It has an onboarding screen over an airplane window at dusk, an explore screen with filterable travel package cards, and a chat screen where you pick flight, hotel or tour and talk to the AI assistant. Dark indigo glass panels with lime accents, similar to a travel booking app or AI concierge.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:ital,wght@0,500;0,600;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Iconos (sprite propio, trazo lineal 1.5) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h16M4 12h11M4 17h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="M12 13.4a3.1 3.1 0 1 0 0-6.2 3.1 3.1 0 0 0 0 6.2Z" fill="none" stroke="currentColor"
+        stroke-width="1.5" />
+      <path d="M3.6 8.5c2-8.6 14.8-8.6 16.8 0 1.1 5-2 9.3-4.8 12a5.2 5.2 0 0 1-7.2 0c-2.8-2.7-5.9-7-4.8-12Z" fill="none"
+        stroke="currentColor" stroke-width="1.5" />
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="m16.5 16.5 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-cats" viewBox="0 0 24 24">
+      <circle cx="7" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <circle cx="17" cy="7" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <circle cx="7" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <circle cx="16.5" cy="16.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="m18.6 18.6 2.4 2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path
+        d="M12.6 20.8c-.3.1-.9.1-1.2 0C8.8 19.9 3 16.2 3 9.9 3 7.2 5.2 5 7.9 5c1.6 0 3 .8 4.1 2 1-1.2 2.5-2 4.1-2C18.8 5 21 7.2 21 9.9c0 6.3-5.8 10-8.4 10.9Z"
+        fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M9 21v-5a3 3 0 0 1 6 0v5M3.5 10.3 12 3.5l8.5 6.8V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" fill="none"
+        stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24">
+      <path d="M6 3.5h12v17l-6-4-6 4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+      <path d="M9.5 9h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-next" viewBox="0 0 24 24">
+      <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+        stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5h6V7" fill="none"
+        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24">
+      <path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.2 5.8 21l1.6-7L2 9.2l7.1-.6Z" fill="currentColor" />
+    </symbol>
+  </svg>
+
+  <!-- ============ 1. INICIO (onboarding) ============ -->
+  <section class="view onb" id="v-inicio" data-view="inicio" aria-label="Bienvenida" data-i18n-attr="aria-label:onb.aria">
+    <div class="lang-switch glass onb-lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang.group">
+      <button type="button" data-lang="es" lang="es">ES</button><button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+    <div class="onb-photo">
+      <img src="assets/window.jpg" alt="Vista desde la ventana de un avión al atardecer" data-i18n-attr="alt:onb.photo">
+      <div class="listen glass" aria-hidden="true">
+        <span class="orb"></span>
+        <div>
+          <p data-i18n="onb.listen">Tú hablas. Nosotros planeamos.</p>
+          <div class="wave" id="wave"></div>
+        </div>
+      </div>
+      <span class="dot-lime" aria-hidden="true"></span>
+    </div>
+    <div class="onb-copy">
+      <h1 data-i18n-html="onb.title">Viajes con IA<em>Planear es simple</em></h1>
+      <p data-i18n="onb.text">Explora paquetes, planifica tu viaje con un agente que consulta el clima y guarda tus planes, todo en una sola app.</p>
+      <div class="onb-foot">
+        <a href="#explorar" class="skip" data-i18n="onb.skip">Saltar</a>
+        <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+        <a href="#explorar" class="next" aria-label="Comenzar" data-label="Comenzar" data-i18n-attr="aria-label:onb.start; data-label:onb.start"><svg>
+            <use href="#i-next" />
+          </svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Barra lateral (solo escritorio) ============ -->
+  <nav class="rail glass" aria-label="Navegación principal" data-i18n-attr="aria-label:nav.main">
+    <a href="#inicio" class="rail-logo" aria-label="Inicio" data-i18n-attr="aria-label:nav.home"><span class="orb sm"></span></a>
+    <a href="#explorar" data-nav="explorar" aria-label="Explorar" data-i18n-attr="aria-label:nav.explore"><svg>
+        <use href="#i-home" />
+      </svg></a>
+    <a href="#favoritos" data-nav="favoritos" aria-label="Favoritos" data-i18n-attr="aria-label:nav.favorites"><svg>
+        <use href="#i-heart" />
+      </svg></a>
+    <a href="#guardados" data-nav="guardados" aria-label="Guardados" data-i18n-attr="aria-label:nav.saved"><svg>
+        <use href="#i-bookmark" />
+      </svg></a>
+  </nav>
+
+  <!-- ============ 2. EXPLORAR (home) ============ -->
+  <section class="view home" id="v-explorar" data-view="explorar" aria-label="Explorar paquetes" data-i18n-attr="aria-label:home.aria">
+    <header class="home-top">
+      <div class="menu-wrap">
+        <button class="circ glass menu-btn" id="menuBtn" aria-label="Menú" data-i18n-attr="aria-label:nav.menu" aria-expanded="false"><svg>
+            <use href="#i-menu" />
+          </svg></button>
+        <div class="menu glass" id="menu" hidden>
+          <a href="#inicio" data-i18n="nav.home">Inicio</a><a href="#explorar" data-i18n="nav.explore">Explorar</a>
+          <a href="#favoritos" data-i18n="nav.favorites">Favoritos</a><a href="#guardados" data-i18n="nav.saved">Guardados</a>
+          <a href="#chat" data-agent-label>Chat con IA</a>
+        </div>
+      </div>
+      <h1 class="home-title" id="homeTitle">Simplifica <em>tus viajes</em></h1>
+      <form class="search" id="search" role="search">
+        <input type="search" id="q" placeholder="Buscar destinos" aria-label="Buscar destinos" data-i18n-attr="placeholder:home.search; aria-label:home.search">
+        <button class="search-btn" aria-label="Buscar" data-i18n-attr="aria-label:home.searchBtn"><svg>
+            <use href="#i-search" />
+          </svg></button>
+      </form>
+      <div class="who">
+        <div class="lang-switch glass" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang.group">
+        <button type="button" data-lang="es" lang="es">ES</button><button type="button" data-lang="en" lang="en">EN</button>
+      </div>
+        <img class="avatar" src="assets/avatar.jpg" alt="Perfil" data-i18n-attr="alt:home.profile">
+      </div>
+    </header>
+
+    <div class="chips" role="tablist" aria-label="Tipo de paquete" data-i18n-attr="aria-label:home.types" id="chips"></div>
+
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- ============ 2b. GUARDADOS (viajes que guardó el agente) ============ -->
+  <section class="view home saved" id="v-guardados" data-view="guardados" aria-label="Viajes guardados" data-i18n-attr="aria-label:saved.aria">
+    <header class="saved-top">
+      <a href="#explorar" class="circ glass saved-back" aria-label="Volver a Explorar" data-i18n-attr="aria-label:nav.backExplore"><svg>
+          <use href="#i-back" />
+        </svg></a>
+      <h1 class="home-title" data-i18n-html="saved.title">Viajes <em>guardados</em></h1>
+      <div class="lang-switch glass saved-lang" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang.group">
+        <button type="button" data-lang="es" lang="es">ES</button><button type="button" data-lang="en" lang="en">EN</button>
+      </div>
+    </header>
+    <p class="saved-sub" data-i18n="saved.sub">Los planes que la IA guardó cuando se lo pediste.</p>
+    <div class="trips" id="trips" aria-live="polite"></div>
+  </section>
+
+  <!-- Dock flotante (móvil y tablet): Explorar y Guardados -->
+  <nav class="dock glass" aria-label="Accesos rápidos" data-i18n-attr="aria-label:nav.quick">
+    <a href="#favoritos" class="circ glass" data-nav="favoritos" aria-label="Favoritos" data-i18n-attr="aria-label:nav.favorites"><svg>
+        <use href="#i-heart" />
+      </svg></a>
+    <a href="#chat" class="ai-pill"><span class="orb"></span><span data-agent-label>Chat con IA</span></a>
+    <a href="#guardados" class="circ glass" data-nav="guardados" aria-label="Guardados" data-i18n-attr="aria-label:nav.saved"><svg>
+        <use href="#i-bookmark" />
+      </svg></a>
+  </nav>
+
+  <!-- ============ 3. CHAT ============ -->
+  <!-- Escritorio: botón flotante que abre el chat como ventana emergente -->
+  <button type="button" class="ai-pill launcher" id="launcher" aria-label="Abrir el chat" data-i18n-attr="aria-label:chat.open" aria-controls="v-chat"
+    aria-expanded="false"><span class="orb"></span><span data-agent-label>Chat con IA</span></button>
+
+  <section class="view chat" id="v-chat" data-view="chat" aria-label="Chat con la IA" data-i18n-attr="aria-label:chat.aria">
+    <button type="button" class="circ glass minimize" id="minimize" aria-label="Cerrar el chat"
+      title="Cerrar (Esc)" data-i18n-attr="aria-label:chat.close; title:chat.closeTitle"><svg>
+        <use href="#i-minus" />
+      </svg></button>
+    <button type="button" class="circ glass new-chat" id="newChat" aria-label="Nueva conversación"
+      title="Nueva conversación" data-i18n-attr="aria-label:chat.new; title:chat.new"><svg>
+        <use href="#i-plus" />
+      </svg></button>
+    <div class="chat-hero">
+      <img src="assets/plane-front.jpg" alt="Avión de frente en la pista" data-i18n-attr="alt:chat.photo">
+      <a href="#explorar" class="circ glass back" aria-label="Volver" data-i18n-attr="aria-label:nav.back"><svg>
+          <use href="#i-back" />
+        </svg></a>
+      <h1 data-i18n-html="chat.title">¿Qué <br>necesitas?</h1>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" id="marquee"></div>
+      </div>
+      <div class="picker" id="picker" role="radiogroup" aria-label="Tipo de viaje" data-i18n-attr="aria-label:chat.kinds"></div>
+    </div>
+
+    <div class="chat-panel" id="panel">
+      <div class="chat-head">
+        <span class="orb"></span>
+        <div><strong data-agent-label>Chat con IA</strong><small data-i18n="chat.status">Tu agente de viajes · en línea</small></div>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="sugg" id="sugg"></div>
+    </div>
+
+    <form class="composer" id="composer">
+      <div class="field glass">
+        <input id="msg" autocomplete="off" placeholder="›››› Pregunta por tu viaje" aria-label="Escribe tu mensaje" data-i18n-attr="placeholder:chat.placeholder; aria-label:chat.input">
+        <button class="send" aria-label="Enviar" data-i18n-attr="aria-label:chat.send"><svg>
+            <use href="#i-arrow" />
+          </svg></button>
+      </div>
+    </form>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
