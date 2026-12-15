@@ -1,4 +1,3 @@
-// Adaptador para generateContent de la API de Gemini (Google).
 import type { AssistantMessage, ChatMessage, LlmProvider, ToolCall, ToolDefinition } from '../types'
 import { groupToolResults, joinUrl, malformed, parseArgs, systemText, type ProviderOptions } from './shared'
 

@@ -1,4 +1,3 @@
-// Punto de entrada: Bun sirve la app exportada por defecto.
 import { createApp } from './app'
 import { ConfigError, loadConfig } from './config'
 import { openDb } from './db'

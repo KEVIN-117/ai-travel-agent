@@ -4,8 +4,7 @@ export type Kind = 'flight' | 'hotel' | 'tour'
 
 const KIND_LABEL: Record<Kind, string> = { flight: 'vuelo', hotel: 'hotel', tour: 'tour' }
 
-// Mensaje de sistema. El nombre vive en AGENT_NAME; si está vacío, el agente no se pone uno.
-// El idioma lo elige el usuario en la UI; el modelo responde en ese idioma aunque le escriban en otro.
+// Sin AGENT_NAME, el agente no se pone nombre.
 const LANGUAGE: Record<Lang, string> = {
   es: 'Responde siempre en español, en pocas frases, aunque el usuario escriba en otro idioma.',
   en: 'Responde siempre en inglés (English), en pocas frases, aunque el usuario escriba en otro idioma.',

@@ -152,7 +152,7 @@ describe('la app', () => {
 
   test('sirve los módulos JS de la UI como JavaScript (si no, el navegador no los carga)', async () => {
     const { app } = setup()
-    for (const file of ['/app.js', '/explore.js', '/markdown.js', '/trips.js']) {
+    for (const file of ['/app.js', '/explore.js', '/markdown.js', '/trips.js', '/agent.js', '/i18n.js', '/router.js', '/chat.js']) {
       const res = await app.request(file)
       expect(res.status).toBe(200)
       expect(res.headers.get('content-type')).toMatch(/javascript/)

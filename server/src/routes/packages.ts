@@ -20,7 +20,6 @@ export const createPackageRoutes = (db: Database) => {
     return c.json(searchPackages(db, { type: type === 'all' ? undefined : (type as PackageType), q, favorites }))
   })
 
-  // Lee y valida :packageId; devuelve null si no es un paquete existente.
   const packageId = (raw: string) => {
     const id = Number(raw)
     if (!Number.isInteger(id) || id <= 0) return null

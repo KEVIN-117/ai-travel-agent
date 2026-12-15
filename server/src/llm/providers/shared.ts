@@ -2,7 +2,6 @@ import { LlmError } from '../errors'
 import type { JsonHttp } from '../http'
 import type { ChatMessage } from '../types'
 
-// Lo que todo adaptador recibe: la configuración resuelta y el transporte compartido.
 export type ProviderOptions = {
   http: JsonHttp
   apiKey: string

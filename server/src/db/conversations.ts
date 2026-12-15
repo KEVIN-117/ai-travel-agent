@@ -47,7 +47,6 @@ export const createConversationStore = (db: Database) => {
     'SELECT role, content, tool_calls, tool_call_id, created_at FROM messages WHERE conversation_id = $id ORDER BY id',
   )
 
-  // Devuelve el id si existe; si no (o no vino), crea una conversación nueva.
   const ensure = (id: string | null | undefined, kind: Kind) => {
     if (id && find.get({ id })) return id
     const fresh = crypto.randomUUID()

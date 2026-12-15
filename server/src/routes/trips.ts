@@ -5,7 +5,6 @@ type Trip = { id: number; title: string; destination: string; days: number; note
 
 const notFound = { error: { code: 'trip_not_found', message: 'El viaje no existe' } }
 
-// Los viajes que el agente guardó con save_trip (vista «Guardados» de la UI).
 export const createTripRoutes = (db: Database) => {
   const trips = new Hono()
   const list = db.query<Trip, []>(
@@ -14,7 +13,7 @@ export const createTripRoutes = (db: Database) => {
   )
   const remove = db.query<null, { id: number }>('DELETE FROM trips WHERE id = $id')
 
-  // GET /api/trips  (el más reciente primero)
+  // GET /api/trips
   trips.get('/trips', (c) => c.json(list.all()))
 
   // DELETE /api/trips/:id

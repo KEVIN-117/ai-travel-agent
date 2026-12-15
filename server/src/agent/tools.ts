@@ -75,7 +75,7 @@ export const createTools = ({
   db: Database
   conversationId?: string | null
   lang?: Lang
-  log?: (line: string) => void // los fallos del servicio de clima quedan en el log del servidor
+  log?: (line: string) => void
 }) => {
   const insertTrip = db.query<{ id: number }, Record<string, string | number | null>>(
     `INSERT INTO trips (conversation_id, title, destination, days, notes)
@@ -92,10 +92,8 @@ export const createTools = ({
     try {
       return (await getWeather(args.place, args.days ?? 1, lang)) as ToolResult
     } catch (e) {
-      // Errores del lugar o de los días: el modelo puede corregirlos.
       if (e instanceof WeatherError && (e.code === 'place_not_found' || e.code === 'invalid_days')) return { error: e.message }
-      // El resto (clave rechazada, sin clave, sin red, timeout…) es del servicio: al log, y el modelo sigue sin clima.
-      // Los mensajes de WeatherError nunca llevan la clave; de un error inesperado, solo el tipo.
+      // Los fallos del servicio van al log. Los mensajes de WeatherError nunca llevan la clave; de otro error, solo el tipo.
       log(e instanceof WeatherError ? `get_weather: ${e.code} · ${e.message}` : `get_weather: ${(e as Error)?.name}`)
       return { error: 'servicio de clima no disponible', hint: WEATHER_DOWN_HINT }
     }

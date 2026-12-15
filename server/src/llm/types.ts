@@ -4,7 +4,7 @@
 export type ToolCall = {
   id: string
   type: 'function'
-  function: { name: string; arguments: string } // arguments es texto JSON
+  function: { name: string; arguments: string } // texto JSON
   // Dato opaco que algunos proveedores exigen recibir de vuelta (p. ej. el thoughtSignature de Gemini).
   signature?: string
 }

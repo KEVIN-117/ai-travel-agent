@@ -48,7 +48,7 @@ export const createChatRoutes = ({ store, ask }: { store: Store; ask: Ask }) => 
     }
     const kind: Kind = body.kind ?? 'flight'
     if (!KINDS.includes(kind)) return c.json(error('invalid_kind', `kind debe ser uno de: ${KINDS.join(', ')}`), 400)
-    const lang = body.lang ?? 'es' // idioma en que responde el agente
+    const lang = body.lang ?? 'es'
     if (!isLang(lang)) return c.json(error('invalid_lang', `lang debe ser uno de: ${LANGS.join(', ')}`), 400)
 
     // Un id que no conocemos (por ejemplo, de una base borrada) abre una conversación nueva.

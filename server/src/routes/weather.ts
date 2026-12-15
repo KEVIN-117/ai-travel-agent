@@ -15,7 +15,6 @@ const STATUS: Record<string, ContentfulStatusCode> = {
 
 const error = (code: string, message: string) => ({ error: { code, message } })
 
-// Recibe getWeather desde fuera para poder probar la ruta sin red.
 export const createWeatherRoutes = (getWeather: GetWeather) => {
   const routes = new Hono()
 

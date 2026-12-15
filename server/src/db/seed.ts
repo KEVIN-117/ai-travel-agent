@@ -1,6 +1,5 @@
 import type { Database } from 'bun:sqlite'
 
-// Los seis paquetes que antes estaban fijos en ui/app.js.
 // `image` es el nombre del archivo dentro de ui/assets.
 export const PACKAGES = [
   { id: 1, type: 'tour',   name: 'Sea Pearl Beach Resort & Spa', place: 'Inani, Cox’s Bazar',        days: 3, image: 'plane-sky.jpg' },

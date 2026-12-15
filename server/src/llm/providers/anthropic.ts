@@ -1,4 +1,3 @@
-// Adaptador para la Messages API de Anthropic (Claude).
 import type { AssistantMessage, ChatMessage, LlmProvider, ToolCall, ToolDefinition } from '../types'
 import { groupToolResults, joinUrl, malformed, parseArgs, systemText, type ProviderOptions } from './shared'
 

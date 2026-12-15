@@ -58,7 +58,6 @@ export const createWeatherService = ({
     'INSERT OR REPLACE INTO weather_cache (key, payload, fetched_at) VALUES ($key, $payload, $at)',
   )
 
-  // Devuelve lo guardado si es más nuevo que `ttl` segundos; si no, llama a `load` y lo guarda.
   // Si `load` lanza un error, no se guarda nada.
   const cached = async <T>(key: string, load: () => Promise<T>, ttl = TTL_SECONDS): Promise<T> => {
     const hit = readCache.get({ key, since: ttl === Infinity ? -1 : now() - ttl })
@@ -98,13 +97,13 @@ export const createWeatherService = ({
     const geo = await cached(`geo:${query}`, async () => {
       const [g] = await get('/geo/1.0/direct', { q: place.trim(), limit: 1 })
       if (!g) throw new WeatherError('place_not_found', 'lugar no encontrado')
-      // names: el nombre del lugar en cada idioma (las entradas viejas de la caché solo traen name, en español)
+      // Las entradas viejas de la caché solo traen `name` (en español).
       const names = { es: g.local_names?.es ?? g.name, en: g.local_names?.en ?? g.name } as Record<Lang, string>
       return { name: names.es, names, lat: g.lat as number, lon: g.lon as number }
     }, Infinity) // un lugar no se mueve: la geocodificación no vence
 
     const coords = { lat: geo.lat, lon: geo.lon, units: 'metric', lang }
-    const at = `${lang}:${geo.lat.toFixed(2)},${geo.lon.toFixed(2)}` // OpenWeatherMap describe el clima en `lang`
+    const at = `${lang}:${geo.lat.toFixed(2)},${geo.lon.toFixed(2)}`
     const [current, daily] = await Promise.all([
       cached(`current:${at}`, async () => {
         const c = await get('/data/2.5/weather', coords)

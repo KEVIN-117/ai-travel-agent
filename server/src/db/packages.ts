@@ -16,8 +16,7 @@ export type Package = {
 // Minúsculas y apóstrofo curvo → recto, para que "Cox's" encuentre "Cox’s".
 const normalize = (s: string) => s.toLowerCase().replaceAll('’', "'")
 
-// Busca en el catálogo. Cada palabra de `q` debe aparecer en el nombre o el lugar.
-// Con `favorites`, solo los paquetes marcados como favoritos.
+// Cada palabra de `q` debe aparecer en el nombre o el lugar.
 export const searchPackages = (
   db: Database,
   { type, q, favorites = false }: { type?: PackageType; q?: string; favorites?: boolean } = {},
