@@ -1,0 +1,18 @@
+# Git y documentación
+.git
+.gitignore
+*.md
+server/*.md
+ui/*.md
+
+# Secretos y entorno local (NUNCA incluir en la imagen)
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Dependencias y datos locales
+**/node_modules
+server/data
+server/test
+server/bunfig.toml

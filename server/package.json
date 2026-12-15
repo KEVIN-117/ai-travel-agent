@@ -2,11 +2,8 @@
   "name": "server",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
-    "test": "bun test --timeout 5000",
-    "build": "esbuild --bundle --outfile=./dist/index.js --platform=node --target=node20 ./src/index.ts",
-    "zip": "zip -j lambda.zip dist/index.js",
-    "update": "aws lambda update-function-code --zip-file fileb://lambda.zip --function-name hello",
-    "deploy": "run-s build zip update"
+    "start": "bun run src/index.ts",
+    "test": "bun test --timeout 5000"
   },
   "dependencies": {
     "@hono/bun": "^1.0.2",
